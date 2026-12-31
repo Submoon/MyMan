@@ -34,9 +34,9 @@ export default class Player {
     /**
      * @param {User} user The user
      */
-    public constructor(public user: User) {
+    public constructor(public user: User, points: number = 0) {
         this.hand = [];
-        this._points = 0;
+        this._points = points;
     }
 
     /**

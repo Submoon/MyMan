@@ -20,6 +20,7 @@ export default class Game extends EventEmitter {
      * Players in the game
      */
     public players: Player[];
+    private readonly participants = new Map<string, Player>();
     /**
      * Deck of white cards
      */
@@ -87,11 +88,13 @@ export default class Game extends EventEmitter {
             throw new Error("You're already in the game !");
         }
         logger.info(`Creating a new player for user ${user.tag}`);
-        const player = new Player(user);
+        const previous = this.participants.get(user.id);
+        const player = new Player(user, previous ? previous.points : 0);
 
         player.drawUntilFull(this.deckWhiteCards);
 
         this.players.push(player);
+        this.participants.set(user.id, player);
 
         // If we have more than MINPLAYERS players, start the game
         if (this.players.length >= Game.MINPLAYERS && !this.started) {
@@ -253,7 +256,9 @@ export default class Game extends EventEmitter {
      * Displays the score for this game
      */
     public async sendScores() {
-        const text = CahMessageFormatter.scoresMessage(this.players);
+        const text = CahMessageFormatter.scoresMessage(
+            Array.from(this.participants.values())
+        );
         await this.channel.send(text);
     }
 
